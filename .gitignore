@@ -1,0 +1,44 @@
+﻿# Configuración de IDE
+.kiro/
+.vscode/
+.idea/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Archivos temporales y diagnósticos
+*.log
+*.tmp
+backend/*.txt
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+/estructura.txt
