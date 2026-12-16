@@ -164,18 +164,8 @@ Configura protección de `main` para exigir:
 2. Checks requeridos en verde (`tests` y `docker-build`, según los nombres que aparezcan en Actions).
 3. Rama actualizada antes de integrar, si se habilita esa opción.
 
-## 7. Capturas del flujo principal
 
-Añade capturas reales, sin datos personales, contraseñas, tokens ni secretos.
-
-| Captura | Archivo sugerido | Evidencia |
-|---|---|---|
-| Flujo de transacciones | `docs/images/historia-1.png` | Interfaz del módulo de transacciones. |
-| Presupuestos | `docs/images/historia-2.png` | Interfaz del módulo de presupuestos. |
-| Dashboard | `docs/images/historia-3.png` | Vista general de información financiera. |
-| Control de acceso | `docs/images/forbidden-403.png` | Restricción de acceso según rol. |
-
-## 8. Retrospectiva y deuda técnica
+## 7. Retrospectiva y deuda técnica
 
 Completar con hechos observados por el equipo:
 
@@ -184,7 +174,7 @@ Completar con hechos observados por el equipo:
 - **Deuda técnica:** ampliar los escenarios de pruebas de integración y enriquecer los datos de demostración.
 - **Mejora prioritaria:** automatizar la publicación de versiones y ampliar la validación de los flujos completos desde el cliente.
 
-## 9. Estructura relevante
+## 8. Estructura relevante
 
 ```text
 Moni-Prototipo-Final/
@@ -202,7 +192,7 @@ Moni-Prototipo-Final/
 └── README.md
 ```
 
-## 10. Versión de entrega
+## 9 . Versión de entrega
 
 Crea la etiqueta `v1.0.0` únicamente después de completar y validar los requisitos:
 
@@ -214,7 +204,7 @@ git tag -a v1.0.0 -m "Moni Prototipo Final v1.0.0"
 git push origin v1.0.0
 ```
 
-## 11. Enlaces de entrega
+## 10. Enlaces de entrega
 
 - Repositorio: https://github.com/PninoB2005/Moni-Prototipo-Final
 - Grupo de trabajo: **Moni**.
