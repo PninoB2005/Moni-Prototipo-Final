@@ -1,0 +1,47 @@
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables de entorno
+.env
+.env.*
+
+# Git
+.git/
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Cobertura
+.coverage
+.coverage.*
+htmlcov/
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Pruebas y archivos temporales
+tests/
+*.log
+*.tmp
+alive*.txt
+*.txt
+!requirements.txt
+
+# IDE
+.vscode/
+.idea/
+.kiro/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
