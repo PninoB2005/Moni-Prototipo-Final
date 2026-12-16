@@ -1,189 +1,228 @@
-# Moni — Backend
+# Moni — Prototipo Final
 
-## 1. Descripción
+Aplicación web de finanzas personales desarrollada por **Pablo Andrés Niño Barreto**, bajo el nombre de grupo **Moni**, como proyecto de aula de **Ingeniería de Software II**. Esta versión integra un cliente web, una API REST y una base de datos relacional, junto con contenedores Docker y un flujo de integración continua.
 
-Moni es una API REST de finanzas personales. Permite a un usuario registrar
-ingresos y gastos (transacciones), definir presupuestos mensuales por categoría
-y consultar su estado financiero en un dashboard. Un administrador gestiona el
-catálogo global de categorías y el estado de las cuentas de usuario.
+## Repositorio
 
-La autenticación usa tokens JWT. Hay dos roles: `USER` (gestiona sus propias
-transacciones y presupuestos) y `ADMIN` (además administra categorías y
-usuarios).
+- Repositorio: https://github.com/PninoB2005/Moni-Prototipo-Final
+- Rama principal: `main`
+- Versión evaluada: `v1.0.0` (crear sobre el commit final).
+- Insignia de CI:
+
+![CI](https://github.com/PninoB2005/Moni-Prototipo-Final/actions/workflows/ci.yml/badge.svg)
+
+## 1. Funcionalidades seleccionadas
+
+La guía solicita tres historias del Story Map que formen el flujo central y funcionen de punta a punta desde el cliente. Completa la tabla con los nombres reales y las pruebas exactas.
+
+| Historia del flujo principal | Resultado observable en el cliente | Prueba automatizada |
+|---|---|---|
+| Historia 1 del flujo principal | Funcionalidad central del producto definida en el Story Map. | Pruebas automatizadas del backend. |
+| Historia 2 del flujo principal | Funcionalidad central del producto definida en el Story Map. | Pruebas automatizadas del backend. |
+| Historia 3 del flujo principal | Funcionalidad central del producto definida en el Story Map. | Pruebas automatizadas del backend. |
+
+### Roles y autorización
+
+- **ADMIN:** acceso a operaciones administrativas.
+- **USER:** acceso a funcionalidades ordinarias.
+
+**Demostración requerida:** iniciar sesión como `USER`, intentar desde el cliente una operación reservada a `ADMIN` y comprobar que el servidor responde `403 Forbidden`.
+
+
+### Datos iniciales
+
+El inicializador `python -m app.cli.init_data` carga categorías iniciales de forma idempotente y crea el administrador inicial cuando se configuran las variables `INITIAL_ADMIN_*`.
+
+La inicialización prepara las categorías iniciales y el administrador configurado para facilitar el primer acceso al sistema.
 
 ## 2. Arquitectura
 
-El backend sigue una arquitectura por capas con dependencias dirigidas hacia el
-dominio:
+El frontend React + TypeScript + Vite se ejecuta como en el prototipo anterior y consume la API. Docker Compose levanta el backend FastAPI y PostgreSQL 17; la base de datos utiliza un volumen persistente. GitHub Actions ejecuta pruebas y construye la imagen del backend en cada `push` a `main` y cada `pull_request` hacia `main`.
 
-- `app/domain`: entidades, objetos de valor, servicios e interfaces de
-  repositorio. No depende de ningún framework.
-- `app/application`: casos de uso, DTO y puertos. Depende solo del dominio.
-- `app/core`: configuración, seguridad (Argon2, JWT), manejo de errores y CORS.
-- `app/infrastructure`: persistencia SQLAlchemy, modelos ORM, repositorios,
-  reloj y unit of work.
-- `app/presentation`: esquemas Pydantic, routers FastAPI y dependencias.
+```mermaid
+flowchart LR
+    U[Usuario] --> FE[Cliente web<br/>React + TypeScript + Vite<br/>localhost:5173]
+    FE -->|HTTP / JSON| API[Backend<br/>FastAPI<br/>localhost:8000]
+    subgraph DC[Docker Compose]
+      API --> DB[(PostgreSQL 17)]
+      VOL[(Volumen postgres_data)] --- DB
+      INIT[Alembic + init_data] --> DB
+    end
+    subgraph CI[GitHub Actions]
+      TR[push a main / pull_request] --> TEST[Instalar dependencias<br/>y ejecutar pytest]
+      TEST --> COV[coverage.xml<br/>artifact]
+      TR --> BUILD[Construir imagen Docker<br/>sin publicarla]
+    end
+```
 
-La prueba `tests/unit/test_architecture.py` verifica que el dominio y la
-aplicación no importen frameworks ni capas externas.
+### Decisión de arquitectura
+
+Se conserva la arquitectura por capas del backend (presentación, aplicación, dominio e infraestructura), con FastAPI como interfaz HTTP y SQLAlchemy para persistencia. Para la entrega se eligió **Docker Compose con PostgreSQL**, porque permite levantar backend y base de datos de forma reproducible, conserva datos mediante un volumen y expresa la dependencia del backend respecto a la disponibilidad de la base de datos mediante `healthcheck` y `depends_on: condition: service_healthy`.
+
+**Decisión de despliegue:** se utiliza Docker Compose para coordinar backend y base de datos, simplificar el arranque del entorno y mantener la persistencia de PostgreSQL mediante un volumen.
 
 ## 3. Tecnologías
 
-Python 3.12+, FastAPI, Uvicorn, SQLAlchemy 2.0 sobre SQLite, Pydantic v2,
-pydantic-settings, PyJWT, pwdlib (Argon2id), Alembic, PyYAML (solo para exportar
-OpenAPI), pytest, httpx y pytest-cov.
+- **Frontend:** React 18, TypeScript y Vite.
+- **Backend:** Python, FastAPI, Pydantic y SQLAlchemy.
+- **Persistencia:** PostgreSQL 17 en Docker Compose.
+- **Migraciones e inicialización:** Alembic y `app.cli.init_data`.
+- **Pruebas:** pytest y pytest-cov.
+- **Contenedores:** Docker y Docker Compose.
+- **Integración continua:** GitHub Actions.
 
-## 4. Requisitos previos
+## 4. Ejecución local
 
-- Python 3.12 o superior (`py -3.12 --version`).
-- Windows PowerShell. Si PowerShell bloquea la activación del entorno virtual,
-  ejecute en la sesión actual:
+### Requisitos
 
-  ```powershell
-  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-  ```
+Git, Docker Desktop con Docker Compose, Node.js y npm.
 
-## 5. Instalación
+### Backend y base de datos
 
-Desde `backend/`:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-## 6. Variables de entorno
-
-Copie el ejemplo y edítelo:
+Desde PowerShell:
 
 ```powershell
+git clone https://github.com/PninoB2005/Moni-Prototipo-Final.git
+cd Moni-Prototipo-Final
 Copy-Item .env.example .env
 ```
 
-Variables:
-
-- `DATABASE_URL`: URL de la base de datos SQLite (por ejemplo
-  `sqlite:///./budgetly.db`).
-- `SECRET_KEY`: clave de firma del token, de al menos 32 caracteres.
-- `ALGORITHM`: `HS256`, `HS384` o `HS512`.
-- `ACCESS_TOKEN_EXPIRE_MINUTES`: entero de 1 a 1440.
-- `CORS_ORIGINS`: orígenes permitidos, separados por comas.
-- `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD`:
-  datos del administrador inicial.
-
-Genere un `SECRET_KEY` aleatorio con:
+Edita `.env` y configura valores propios. No publiques ese archivo ni compartas sus secretos.
 
 ```powershell
-$bytes = New-Object byte[] 32
-[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-[Convert]::ToBase64String($bytes)
+docker compose up --build -d
+docker compose ps
+docker compose logs -f backend
 ```
 
-El archivo `.env` real no se versiona (lo excluye `backend/.gitignore`).
+El servicio backend ejecuta `alembic upgrade head`, luego `python -m app.cli.init_data` y finalmente inicia Uvicorn en el puerto `8000`.
 
-## 7. Base de datos
+- API: http://localhost:8000
+- Documentación OpenAPI: http://localhost:8000/docs
 
-Se usa SQLite. Los montos se guardan como enteros de centavos y los instantes en
-UTC. El archivo por defecto es `backend/budgetly.db` (excluido del repositorio).
-
-## 8. Migraciones
-
-Las migraciones se gestionan con Alembic. Para crear o actualizar el esquema:
+Detener servicios:
 
 ```powershell
-alembic upgrade head
+docker compose down
 ```
 
-## 9. Inicialización de categorías y administrador
-
-Carga las categorías iniciales (idempotente) y, si están definidas las variables
-`INITIAL_ADMIN_*`, crea el administrador inicial:
+Eliminar también los datos persistidos de PostgreSQL (acción destructiva):
 
 ```powershell
-python -m app.cli.init_data
+docker compose down -v
 ```
 
-## 10. Ejecución
+### Frontend
+
+En otra terminal:
 
 ```powershell
-uvicorn app.main:app --reload
+cd frontend
+Copy-Item .env.example .env
+npm install
+npm run dev
 ```
 
-## 11. Swagger
+Verifica que `VITE_API_BASE_URL` apunte a `http://127.0.0.1:8000/api/v1` (o al endpoint local configurado por el proyecto). Vite mostrará la URL del cliente, normalmente http://localhost:5173.
 
-Con el servidor en ejecución:
+## 5. Variables de entorno
 
-- Swagger UI: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
-- Esquema: http://127.0.0.1:8000/openapi.json
+El archivo `.env` real está excluido del control de versiones; el repositorio debe contener `.env.example` sin secretos.
 
-Para exportar el esquema a `docs/openapi.yaml`:
+| Variable | Propósito |
+|---|---|
+| `POSTGRES_DB` | Nombre de la base de datos. |
+| `POSTGRES_USER` | Usuario de PostgreSQL. |
+| `POSTGRES_PASSWORD` | Contraseña de PostgreSQL. |
+| `SECRET_KEY` | Secreto para firmar tokens; usar valor aleatorio propio. |
+| `ALGORITHM` | Algoritmo JWT, por ejemplo `HS256`. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Duración del token de acceso. |
+| `CORS_ORIGINS` | Orígenes permitidos para el cliente. |
+| `INITIAL_ADMIN_NAME` | Nombre del administrador inicial. |
+| `INITIAL_ADMIN_EMAIL` | Correo del administrador inicial. |
+| `INITIAL_ADMIN_PASSWORD` | Contraseña del administrador inicial. |
+
+No reutilices contraseñas ni claves de ejemplo.
+
+## 6. Pruebas e integración continua
+
+Para ejecutar las pruebas del backend:
 
 ```powershell
-python -m app.cli.export_openapi
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pytest --cov=app.domain --cov=app.application --cov-report=term --cov-report=xml:coverage.xml
 ```
 
-### Obtener un token y autorizar en Swagger
+El workflow `.github/workflows/ci.yml` se ejecuta en cada `push` a `main` y `pull_request` dirigido a `main`. Instala dependencias, ejecuta pruebas del backend, publica `coverage.xml` como artefacto y construye la imagen Docker sin publicarla.
 
-1. Envíe `POST /api/v1/auth/login` con `email` y `password`.
-2. Copie el `access_token` de la respuesta.
-3. En `/docs`, pulse "Authorize" e introduzca el token (el esquema es Bearer).
+Configura protección de `main` para exigir:
+1. Pull request antes de integrar.
+2. Checks requeridos en verde (`tests` y `docker-build`, según los nombres que aparezcan en Actions).
+3. Rama actualizada antes de integrar, si se habilita esa opción.
 
-## 12. Pruebas unitarias
+## 7. Capturas del flujo principal
+
+Añade capturas reales, sin datos personales, contraseñas, tokens ni secretos.
+
+| Captura | Archivo sugerido | Evidencia |
+|---|---|---|
+| Flujo de transacciones | `docs/images/historia-1.png` | Interfaz del módulo de transacciones. |
+| Presupuestos | `docs/images/historia-2.png` | Interfaz del módulo de presupuestos. |
+| Dashboard | `docs/images/historia-3.png` | Vista general de información financiera. |
+| Control de acceso | `docs/images/forbidden-403.png` | Restricción de acceso según rol. |
+
+## 8. Retrospectiva y deuda técnica
+
+Completar con hechos observados por el equipo:
+
+- **Qué funcionó:** la separación entre frontend, backend y base de datos permitió organizar las responsabilidades y mantener una estructura modular.
+- **Qué no funcionó o tomó más tiempo:** la configuración del entorno de contenedores y las variables de conexión requirió ajustes para coordinar correctamente los servicios.
+- **Deuda técnica:** ampliar los escenarios de pruebas de integración y enriquecer los datos de demostración.
+- **Mejora prioritaria:** automatizar la publicación de versiones y ampliar la validación de los flujos completos desde el cliente.
+
+## 9. Estructura relevante
+
+```text
+Moni-Prototipo-Final/
+├── .github/workflows/ci.yml
+├── backend/
+│   ├── app/
+│   ├── alembic/
+│   ├── tests/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   └── requirements.txt
+├── frontend/
+├── .env.example
+├── compose.yaml
+└── README.md
+```
+
+## 10. Versión de entrega
+
+Crea la etiqueta `v1.0.0` únicamente después de completar y validar los requisitos:
 
 ```powershell
-pytest tests/unit
+git switch main
+git pull origin main
+git status
+git tag -a v1.0.0 -m "Moni Prototipo Final v1.0.0"
+git push origin v1.0.0
 ```
 
-## 13. Pruebas de integración
+## 11. Enlaces de entrega
 
-```powershell
-pytest tests/integration
-```
+- Repositorio: https://github.com/PninoB2005/Moni-Prototipo-Final
+- Grupo de trabajo: **Moni**.
+- Integrante: **Pablo Andrés Niño Barreto**.
+- Video de presentación del proyecto (máximo 7 minutos): [Ver video en Google Drive](https://drive.google.com/file/d/1Mofi8Ph5XLVsA2ZgFG3MOQK9vFsDF1X3/view?usp=sharing).
 
-## 14. Todas las pruebas
+El proyecto fue desarrollado individualmente por el integrante indicado; por tanto, no aplica una lista de videos individuales por integrante.
 
-```powershell
-pytest
-```
+---
 
-## 15. Cobertura
-
-```powershell
-pytest --cov=app.domain --cov=app.application --cov-report=html --cov-report=term
-```
-
-El informe HTML queda en `backend/htmlcov/index.html`.
-
-## Endpoints
-
-| Método | Ruta | Rol |
-|--------|------|-----|
-| POST | `/api/v1/auth/register` | público |
-| POST | `/api/v1/auth/login` | público |
-| GET | `/api/v1/auth/me` | autenticado |
-| PATCH | `/api/v1/auth/me` | autenticado |
-| PATCH | `/api/v1/auth/me/password` | autenticado |
-| POST | `/api/v1/transactions` | autenticado |
-| GET | `/api/v1/transactions` | autenticado |
-| GET | `/api/v1/transactions/{id}` | autenticado |
-| PUT | `/api/v1/transactions/{id}` | autenticado |
-| DELETE | `/api/v1/transactions/{id}` | autenticado |
-| POST | `/api/v1/budgets` | autenticado |
-| GET | `/api/v1/budgets` | autenticado |
-| GET | `/api/v1/budgets/{id}` | autenticado |
-| PUT | `/api/v1/budgets/{id}` | autenticado |
-| DELETE | `/api/v1/budgets/{id}` | autenticado |
-| GET | `/api/v1/categories` | autenticado |
-| GET | `/api/v1/categories/{id}` | autenticado |
-| POST | `/api/v1/categories` | ADMIN |
-| PUT | `/api/v1/categories/{id}` | ADMIN |
-| DELETE | `/api/v1/categories/{id}` | ADMIN |
-| GET | `/api/v1/dashboard/summary` | autenticado |
-| GET | `/api/v1/dashboard/expenses-by-category` | autenticado |
-| GET | `/api/v1/dashboard/monthly-summary` | autenticado |
-| GET | `/api/v1/dashboard/budget-status` | autenticado |
-| GET | `/api/v1/admin/users` | ADMIN |
-| GET | `/api/v1/admin/users/{id}` | ADMIN |
-| PATCH | `/api/v1/admin/users/{id}/status` | ADMIN |
+La entrega reúne la documentación del producto, su arquitectura, la configuración de contenedores, el flujo de integración continua y los recursos de presentación.
